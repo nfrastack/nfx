@@ -1,0 +1,31 @@
+# nfx Licensing
+
+`nfx` is distributed under a layered licensing model. Which license applies depends on which part you use:
+
+| Layer              | What it covers                                                              | License           |
+| ------------------ | --------------------------------------------------------------------------- | ----------------- |
+| Core software      | `src/cmd/`, `src/internal/` - the Community edition of the `nfx` binary     | AGPL-3.0-only     |
+| Supported features | `src/supported/` - compiled into the full `nfx` binary                      | NSLv1 proprietary |
+
+## Core (AGPL-3.0-only)
+
+Everything outside `src/supported/` is AGPL-3.0-only.
+
+- Full license text: [`LICENSES/AGPL-3.0-only.txt`](LICENSES/AGPL-3.0-only.txt)
+- SPDX headers outside `src/supported/` carry `AGPL-3.0-only`
+- You can build the pure Community binary with: `make build-community`
+
+## Supported features (NSLv1 - proprietary)
+
+Code under `src/supported/` is licensed under the Nfrastack Supporter License v1 (NSLv1). Viewing and compiling the code is allowed - running those features in production requires a valid license key issued by Nfrastack, checked at runtime by `nfx license check` / `nfx version`.
+
+- Full license text: [`LICENSES/LicenseRef-NSLv1.txt`](LICENSES/LicenseRef-NSLv1.txt)
+  and [`src/supported/LICENSE.md`](src/supported/LICENSE.md)
+- The default build (`make build`) produces the full binary with
+  Supported features compiled in. A key unlocks them at runtime - without
+  a key the binary runs as Community edition.
+- SPDX headers under `src/supported/` carry `LicenseRef-NSLv1`.
+
+---
+
+Copyright © 2026 Nfrastack <https://nfrastack.com>. All rights reserved.
