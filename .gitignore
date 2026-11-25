@@ -1,0 +1,20 @@
+# Devenv
+.devenv*
+devenv.local.nix
+
+*_test.go
+
+# Go build outputs
+/nfx
+/nfx_x86_64
+/nfx_aarch64
+/nfx_*/
+
+# direnv
+.direnv
+
+# pre-commit
+.pre-commit-config.yaml
+
+result/
+result
