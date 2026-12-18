@@ -109,6 +109,17 @@ func runWatch(args []string) int {
 		} else {
 			c := exec.Command(cmd[0], cmd[1:]...)
 			c.Stdout, c.Stderr = os.Stdout, os.Stderr
+			var names, ops []string
+			for _, e := range pending {
+				names = append(names, e.Name)
+				ops = append(ops, e.Op.String())
+			}
+			c.Env = append(os.Environ(),
+				"NFX_WATCH_FILE="+pending[0].Name,
+				"NFX_WATCH_EVENT="+pending[0].Op.String(),
+				"NFX_WATCH_FILES="+strings.Join(names, " "),
+				"NFX_WATCH_EVENTS="+strings.Join(ops, " "),
+			)
 			if err := c.Run(); err != nil {
 				logNoticef("watch: command: %v\n", err)
 			}
