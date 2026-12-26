@@ -713,7 +713,7 @@ func (r *initRunner) runNfx(ctx context.Context, args ...string) error {
 func (r *initRunner) runNfxEnv(ctx context.Context, env map[string]string, args ...string) error {
 	cmd := exec.CommandContext(ctx, r.nfxSelf(), args...)
 	cmd.Stdin = nil
-	lw := &lineWriter{w: r.opts.Out, tag: "[container] "}
+	lw := &lineWriter{w: r.opts.Out, tag: r.outputTag(nil, nil)}
 	cmd.Stdout = lw
 	cmd.Stderr = lw
 	base := os.Environ()
@@ -1777,7 +1777,7 @@ func (r *initRunner) opExec(st *InitStep, env map[string]string) error {
 		if st.Has["capture-stderr"] && isTrueWord(strings.TrimSpace(expand(st.Fields["capture-stderr"], env))) {
 			cmd.Stderr = &capBuf
 		} else {
-			lw = &lineWriter{w: r.opts.Out, tag: "[container] "}
+			lw = &lineWriter{w: r.opts.Out, tag: r.outputTag(st, env)}
 			cmd.Stderr = lw
 		}
 	} else if st.Has["quiet"] && isTrueWord(strings.TrimSpace(expand(st.Fields["quiet"], env))) {
@@ -1785,7 +1785,7 @@ func (r *initRunner) opExec(st *InitStep, env map[string]string) error {
 		cmd.Stdout = dw
 		cmd.Stderr = dw
 	} else {
-		lw = &lineWriter{w: r.opts.Out, tag: "[container] "}
+		lw = &lineWriter{w: r.opts.Out, tag: r.outputTag(st, env)}
 		cmd.Stdout = lw
 		cmd.Stderr = lw
 	}
@@ -2271,7 +2271,7 @@ func (r *initRunner) opUserEnsure(st *InitStep, env map[string]string) error {
 	defer cancel()
 	cmd := exec.CommandContext(ctx, r.nfxSelf(), argv...)
 	cmd.Stdin = nil
-	lw := &lineWriter{w: r.opts.Out, tag: "[container] "}
+	lw := &lineWriter{w: r.opts.Out, tag: r.outputTag(st, env)}
 	cmd.Stdout = lw
 	cmd.Stderr = lw
 	if err := reaper.Run(cmd); err != nil {
@@ -2495,6 +2495,63 @@ func (r *initRunner) threshold() int {
 
 func (r *initRunner) levelAllows(level string) bool {
 	return levelRank(level) >= r.threshold()
+}
+
+func shortStageID(id string) string {
+	if i := strings.IndexByte(id, '-'); i > 0 {
+		head, tail := id[:i], id[i+1:]
+		if tail != "" {
+			numeric := true
+			for _, c := range head {
+				if c < '0' || c > '9' {
+					numeric = false
+					break
+				}
+			}
+			if numeric {
+				return tail
+			}
+		}
+	}
+	return id
+}
+
+func normalizeOutputTag(p string) string {
+	p = strings.TrimSpace(p)
+	if p == "" {
+		return ""
+	}
+	if !strings.HasPrefix(p, "[") {
+		p = "[" + p
+	}
+	if !strings.HasSuffix(p, "]") {
+		p += "]"
+	}
+	return p + " "
+}
+
+func (r *initRunner) outputTag(st *InitStep, env map[string]string) string {
+	if st != nil {
+		if raw, ok := st.Fields["prefix"]; ok {
+			if p := normalizeOutputTag(expand(raw, env)); p != "" {
+				return p
+			}
+		}
+	}
+	if r.file != nil {
+		if p := normalizeOutputTag(expand(r.file.Prefix, r.cur)); p != "" {
+			return p
+		}
+	}
+	id := "container"
+	if r.path != "" {
+		if base := strings.TrimSuffix(filepath.Base(r.path), ".nfx"); base != "" {
+			if s := shortStageID(base); s != "" {
+				id = s
+			}
+		}
+	}
+	return "[" + id + "] "
 }
 
 func stampNow() string {

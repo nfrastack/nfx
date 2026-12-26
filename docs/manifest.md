@@ -103,6 +103,20 @@ on-fail = warn
 
 `capture-take = first|last` picks one non-empty line instead of the whole trimmed output. Captured output is not echoed to the log.
 
+### Output prefix
+
+Output relayed from an init stage is timestamped and tagged by stage name: the leading numeric ordering prefix is stripped from the file name, so `20-appname.nfx` tags lines `[appnane]` and `01-secrets.nfx` tags them `[secrets]`. Global orchestrator/runtime messages keep the `[container]` tag.
+
+Set `prefix` to override the tag. On an `exec` step it affects just that command; in the `[init]` section it sets the tag for the whole file. Brackets are optional (`ui` and `[ui]` are equivalent), and a per step value wins over the file level one:
+
+```ini
+[step.migrate]
+op = exec
+dir = /app
+command = npx prisma migrate deploy
+prefix = [ui]
+```
+
 ## Service structure
 
 ```ini

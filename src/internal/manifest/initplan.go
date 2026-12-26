@@ -32,6 +32,7 @@ type InitFile struct {
 	Dir         string
 	Description string
 	EnableEnv   string
+	Prefix      string
 	Aliases     []string
 	Link        []string
 	Funcs       []*InitFunc
@@ -431,6 +432,8 @@ func ParseInit(data []byte) (*InitFile, error) {
 				f.Translate = append(f.Translate, v)
 			case "enable_env":
 				f.EnableEnv = v
+			case "prefix":
+				f.Prefix = v
 			case "description":
 				f.Description = v
 			case "aliases":
@@ -1185,7 +1188,7 @@ var initCommonFields = map[string]bool{
 var initOpFields = map[string][]string{
 	"create_folder":     {"mode", "owner", "path"},
 	"mkdir":             {"mode", "owner", "path"},
-	"exec":              {"as", "background", "capture", "capture-stderr", "capture-take", "command", "dir", "stdin"},
+	"exec":              {"as", "background", "capture", "capture-stderr", "capture-take", "command", "dir", "prefix", "stdin"},
 	"write_file":        {"append", "as", "file", "mode", "owner", "text"},
 	"install":           {"as", "dest", "mode", "owner", "src"},
 	"copy":              {"as", "dest", "owner", "src"},
